@@ -1,4 +1,5 @@
 import { emailCopy } from "@content/emails";
+import { shipping } from "@content/site";
 import { formatZar } from "@/lib/money";
 import { safeTrackingUrl } from "@/lib/order-status";
 import { PROVINCES } from "@/lib/provinces";
@@ -55,6 +56,21 @@ function addressLines(o: OrderEmailData): string[] {
   ];
 }
 
+/** Where the order goes: the delivery address, or the collection location. */
+function destinationHeading(o: OrderEmailData): string {
+  return o.deliveryMethod === "COLLECTION"
+    ? "Collection"
+    : `${DELIVERY_LABEL[o.deliveryMethod]} to`;
+}
+
+function destinationLines(o: OrderEmailData): string[] {
+  if (o.deliveryMethod !== "COLLECTION") return addressLines(o);
+  return [
+    `${o.firstName} ${o.lastName}`,
+    shipping.localCollection?.label ?? "Collection",
+  ];
+}
+
 function itemRows(o: OrderEmailData): [string, string][] {
   return o.items.map((i) => [
     `${i.name} (${i.size}) × ${i.quantity}`,
@@ -98,7 +114,8 @@ export function orderConfirmationEmail(
 ): MailInput {
   const c = emailCopy.confirmation;
   const statusUrl = orderLink(opts.siteUrl);
-  const deliveryLabel = DELIVERY_LABEL[o.deliveryMethod];
+  const collecting = o.deliveryMethod === "COLLECTION";
+  const nextSteps = collecting ? emailCopy.collection.nextSteps : c.nextSteps;
 
   const text = [
     `Hi ${o.firstName},`,
@@ -108,11 +125,11 @@ export function orderConfirmationEmail(
     "",
     totalsText(o),
     "",
-    `${deliveryLabel} to:`,
-    ...addressLines(o),
+    `${destinationHeading(o)}:`,
+    ...destinationLines(o),
     "",
     "What happens next:",
-    ...c.nextSteps.map((s) => `- ${s}`),
+    ...nextSteps.map((s) => `- ${s}`),
     `Check your order: ${statusUrl}`,
     "",
     emailCopy.help,
@@ -127,10 +144,10 @@ export function orderConfirmationEmail(
       paragraph(`Order number: ${o.orderNumber}`),
       table([...itemRows(o), ...totalRows(o)], { boldLast: true }),
       vatNote(o),
-      `<p style="margin:16px 0 4px"><strong>${escapeHtml(deliveryLabel)} to:</strong></p>`,
-      `<p style="margin:0 0 12px">${addressLines(o).map(escapeHtml).join("<br>")}</p>`,
+      `<p style="margin:16px 0 4px"><strong>${escapeHtml(destinationHeading(o))}:</strong></p>`,
+      `<p style="margin:0 0 12px">${destinationLines(o).map(escapeHtml).join("<br>")}</p>`,
       `<p style="margin:16px 0 4px"><strong>What happens next</strong></p>`,
-      bulletList(c.nextSteps),
+      bulletList(nextSteps),
       `<p style="margin:0 0 12px"><a href="${escapeHtml(statusUrl)}">Check your order status</a></p>`,
       paragraph(emailCopy.help),
       paragraph(emailCopy.signOff),
@@ -168,8 +185,8 @@ export function ownerNewOrderEmail(
     o.email,
     o.phone,
     "",
-    `${DELIVERY_LABEL[o.deliveryMethod]} to:`,
-    ...addressLines(o),
+    `${destinationHeading(o)}:`,
+    ...destinationLines(o),
     ...(o.deliveryNotes ? ["", `Delivery notes: ${o.deliveryNotes}`] : []),
     "",
     `Open in admin: ${adminUrl}`,
@@ -184,8 +201,8 @@ export function ownerNewOrderEmail(
       table([...itemRows(o), ...totalRows(o)], { boldLast: true }),
       `<p style="margin:16px 0 4px"><strong>Customer</strong></p>`,
       `<p style="margin:0 0 12px">${[`${o.firstName} ${o.lastName}`, o.email, o.phone].map(escapeHtml).join("<br>")}</p>`,
-      `<p style="margin:16px 0 4px"><strong>${escapeHtml(DELIVERY_LABEL[o.deliveryMethod])} to</strong></p>`,
-      `<p style="margin:0 0 12px">${addressLines(o).map(escapeHtml).join("<br>")}</p>`,
+      `<p style="margin:16px 0 4px"><strong>${escapeHtml(destinationHeading(o))}</strong></p>`,
+      `<p style="margin:0 0 12px">${destinationLines(o).map(escapeHtml).join("<br>")}</p>`,
       o.deliveryNotes
         ? `<p style="margin:0 0 12px;white-space:pre-wrap"><strong>Delivery notes:</strong> ${escapeHtml(o.deliveryNotes)}</p>`
         : "",
@@ -201,7 +218,14 @@ export function orderShippedEmail(
   o: OrderEmailData,
   opts: { siteUrl: string; replyTo?: string },
 ): MailInput {
-  const c = emailCopy.shipped;
+  const collecting = o.deliveryMethod === "COLLECTION";
+  const c = collecting
+    ? {
+        subject: emailCopy.collection.readySubject,
+        heading: emailCopy.collection.readyHeading,
+        intro: emailCopy.collection.readyIntro,
+      }
+    : emailCopy.shipped;
   const trackingUrl = safeTrackingUrl(o.trackingUrl);
   const details: string[] = [];
   if (o.courierName) details.push(`Courier: ${o.courierName}`);
@@ -215,8 +239,8 @@ export function orderShippedEmail(
     ...details,
     ...(trackingUrl ? [`Track your parcel: ${trackingUrl}`] : []),
     "",
-    "Delivering to:",
-    ...addressLines(o),
+    collecting ? "Collection:" : "Delivering to:",
+    ...destinationLines(o),
     "",
     emailCopy.help,
     emailCopy.signOff,
@@ -232,8 +256,8 @@ export function orderShippedEmail(
       trackingUrl
         ? `<p style="margin:0 0 12px"><a href="${escapeHtml(trackingUrl)}">Track your parcel</a></p>`
         : "",
-      `<p style="margin:16px 0 4px"><strong>Delivering to:</strong></p>`,
-      `<p style="margin:0 0 12px">${addressLines(o).map(escapeHtml).join("<br>")}</p>`,
+      `<p style="margin:16px 0 4px"><strong>${collecting ? "Collection:" : "Delivering to:"}</strong></p>`,
+      `<p style="margin:0 0 12px">${destinationLines(o).map(escapeHtml).join("<br>")}</p>`,
       paragraph(emailCopy.help),
       paragraph(emailCopy.signOff),
     ].join("\n"),

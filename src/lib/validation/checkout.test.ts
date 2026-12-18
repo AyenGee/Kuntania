@@ -69,4 +69,54 @@ describe("checkoutSchema", () => {
       }).success,
     ).toBe(false);
   });
+
+  describe("collection", () => {
+    const collecting = {
+      email: valid.email,
+      firstName: valid.firstName,
+      lastName: valid.lastName,
+      phone: valid.phone,
+      deliveryMethod: "COLLECTION",
+      discountCode: "",
+      acceptTerms: "on",
+      cart: valid.cart,
+    };
+
+    it("needs no address and stores the collection location instead", () => {
+      const r = checkoutSchema.safeParse(collecting);
+      expect(r.success).toBe(true);
+      if (r.success) {
+        expect(r.data.addressLine1).toMatch(/Randburg/);
+        expect(r.data.city).toBe("Johannesburg");
+        expect(r.data.province).toBe("GAUTENG");
+      }
+    });
+
+    it("ignores an address typed before switching to collection", () => {
+      const r = checkoutSchema.safeParse({
+        ...collecting,
+        addressLine1: "99 Somewhere Else",
+        postalCode: "12",
+        deliveryNotes: "leave at gate",
+      });
+      expect(r.success).toBe(true);
+      if (r.success) {
+        expect(r.data.addressLine1).not.toMatch(/Somewhere/);
+        expect(r.data.deliveryNotes).toBeUndefined();
+      }
+    });
+
+    it("still requires the address for delivery", () => {
+      const { addressLine1: _a, postalCode: _p, ...noAddress } = valid;
+      void _a;
+      void _p;
+      const r = checkoutSchema.safeParse(noAddress);
+      expect(r.success).toBe(false);
+      if (!r.success) {
+        const fields = r.error.issues.map((i) => i.path[0]);
+        expect(fields).toContain("addressLine1");
+        expect(fields).toContain("postalCode");
+      }
+    });
+  });
 });

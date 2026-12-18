@@ -27,7 +27,7 @@ export const faq: FaqEntry[] = [
   {
     question: "Where do you deliver?",
     answer:
-      "We deliver nationwide, door to door, including rural and remote areas (at a higher delivery fee). Enter your postal code at checkout to see your exact delivery fee. We don't offer pick-up points or collection.",
+      "We deliver nationwide, door to door, including rural and remote areas (at a higher delivery fee). Enter your postal code at checkout to see your exact delivery fee. You can also choose free collection in Randburg, Johannesburg at checkout; we email you the exact address and a time once your order is packed.",
   },
   {
     question: "What is your returns policy?",

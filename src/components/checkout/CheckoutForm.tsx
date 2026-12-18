@@ -1,5 +1,6 @@
 "use client";
 
+import { shipping } from "@content/site";
 import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useState } from "react";
@@ -90,6 +91,8 @@ export function CheckoutForm() {
   const resolution = priced.status === "ready" ? priced.resolution : lastResolution;
   if (!resolution) return <p aria-busy="true">Loading checkout…</p>;
   const repricing = priced.status !== "ready";
+  const collecting = method === "COLLECTION";
+  const localCollection = shipping.localCollection;
   const methodLabel =
     resolution.shippingOptions.find((o) => o.method === method)?.label ?? "Shipping";
   // Only send the code if the server accepted it.
@@ -126,6 +129,32 @@ export function CheckoutForm() {
           </div>
         )}
 
+        {resolution.shippingOptions.length > 1 && (
+          <fieldset className="space-y-2">
+            <legend className="mb-2 text-xl font-semibold">Delivery or collection</legend>
+            {resolution.shippingOptions.map((o) => (
+              <label key={o.method} className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="deliveryMethod"
+                  value={o.method}
+                  checked={method === o.method}
+                  onChange={() => setMethod(o.method)}
+                />
+                {o.label} ({o.costCents === 0 ? "Free" : formatZar(o.costCents)})
+              </label>
+            ))}
+            {collecting && localCollection && (
+              <p className="pt-1 text-sm text-ink-muted">
+                {localCollection.instructions}
+              </p>
+            )}
+          </fieldset>
+        )}
+        {resolution.shippingOptions.length <= 1 && (
+          <input type="hidden" name="deliveryMethod" value={method} />
+        )}
+
         <fieldset className="space-y-4">
           <legend className="mb-2 text-xl font-semibold">Contact</legend>
           <Field
@@ -151,7 +180,9 @@ export function CheckoutForm() {
         </fieldset>
 
         <fieldset className="space-y-4">
-          <legend className="mb-2 text-xl font-semibold">Delivery address</legend>
+          <legend className="mb-2 text-xl font-semibold">
+            {collecting ? "Your name" : "Delivery address"}
+          </legend>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
               id="firstName"
@@ -170,89 +201,71 @@ export function CheckoutForm() {
               error={errors.lastName}
             />
           </div>
-          <Field
-            id="addressLine1"
-            label="Street address"
-            required
-            autoComplete="address-line1"
-            defaultValue={v.addressLine1}
-            error={errors.addressLine1}
-          />
-          <Field
-            id="addressLine2"
-            label="Apartment, complex or building (optional)"
-            autoComplete="address-line2"
-            defaultValue={v.addressLine2}
-            error={errors.addressLine2}
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
+          {/* Kept mounted (just hidden) so typed values survive switching to collection. */}
+          <div hidden={collecting} className="space-y-4">
             <Field
-              id="suburb"
-              label="Suburb"
+              id="addressLine1"
+              label="Street address"
               required
-              autoComplete="address-level3"
-              defaultValue={v.suburb}
-              error={errors.suburb}
+              autoComplete="address-line1"
+              defaultValue={v.addressLine1}
+              error={errors.addressLine1}
             />
             <Field
-              id="city"
-              label="City / town"
-              required
-              autoComplete="address-level2"
-              defaultValue={v.city}
-              error={errors.city}
+              id="addressLine2"
+              label="Apartment, complex or building (optional)"
+              autoComplete="address-line2"
+              defaultValue={v.addressLine2}
+              error={errors.addressLine2}
             />
-            <SelectField
-              id="province"
-              label="Province"
-              required
-              options={PROVINCES}
-              placeholder="Choose a province"
-              defaultValue={v.province ?? ""}
-              error={errors.province}
-            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                id="suburb"
+                label="Suburb"
+                required
+                autoComplete="address-level3"
+                defaultValue={v.suburb}
+                error={errors.suburb}
+              />
+              <Field
+                id="city"
+                label="City / town"
+                required
+                autoComplete="address-level2"
+                defaultValue={v.city}
+                error={errors.city}
+              />
+              <SelectField
+                id="province"
+                label="Province"
+                required
+                options={PROVINCES}
+                placeholder="Choose a province"
+                defaultValue={v.province ?? ""}
+                error={errors.province}
+              />
+              <Field
+                id="postalCode"
+                label="Postal code"
+                required
+                inputMode="numeric"
+                maxLength={4}
+                autoComplete="postal-code"
+                defaultValue={v.postalCode}
+                onChange={(e) => setPostalCode(e.target.value.trim())}
+                error={errors.postalCode}
+              />
+            </div>
             <Field
-              id="postalCode"
-              label="Postal code"
-              required
-              inputMode="numeric"
-              maxLength={4}
-              autoComplete="postal-code"
-              defaultValue={v.postalCode}
-              onChange={(e) => setPostalCode(e.target.value.trim())}
-              error={errors.postalCode}
+              id="deliveryNotes"
+              label="Delivery notes (optional)"
+              multiline
+              hint="For example, gate codes or the best time to deliver."
+              defaultValue={v.deliveryNotes}
+              error={errors.deliveryNotes}
             />
           </div>
-          <Field
-            id="deliveryNotes"
-            label="Delivery notes (optional)"
-            multiline
-            hint="For example, gate codes or the best time to deliver."
-            defaultValue={v.deliveryNotes}
-            error={errors.deliveryNotes}
-          />
         </fieldset>
-
-        {resolution.shippingOptions.length > 1 && (
-          <fieldset className="space-y-2">
-            <legend className="mb-2 text-xl font-semibold">Delivery method</legend>
-            {resolution.shippingOptions.map((o) => (
-              <label key={o.method} className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="deliveryMethod"
-                  value={o.method}
-                  checked={method === o.method}
-                  onChange={() => setMethod(o.method)}
-                />
-                {o.label} ({o.costCents === 0 ? "Free" : formatZar(o.costCents)})
-              </label>
-            ))}
-          </fieldset>
-        )}
-        {resolution.shippingOptions.length <= 1 && (
-          <input type="hidden" name="deliveryMethod" value={method} />
-        )}
 
         <div className="space-y-3">
           <label className="flex items-start gap-2 text-sm">

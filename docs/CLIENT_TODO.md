@@ -166,6 +166,7 @@ Applied to the site from the client's reply: business details, sizes (oil 100 ml
 
 Still open:
 
+- [ ] **Collection** (free, Randburg, Johannesburg): confirm the exact collection address, the days/times customers can collect, and the wording in `shipping.localCollection` (content/site.ts) and `emailCopy.collection` (content/emails.ts)
 - [ ] **BobGo integration** (orders synced to the BobGo dashboard): needs the BobGo API access and a build step; not started
 - [ ] **Delivery-area list**: which towns or postal codes count as "major cities and metropolitan areas". The restriction is built (`deliveryArea` in `content/site.ts`) but OFF until the list exists
 - ~~Mask size~~: confirmed 100 ml, matches the label

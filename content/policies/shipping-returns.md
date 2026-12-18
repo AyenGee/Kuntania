@@ -4,10 +4,11 @@ Last updated: 18 November 2026
 
 ## 1. Delivery
 
-We deliver **nationwide, door to door**. We don't offer pick-up points or collection.
+We deliver **nationwide, door to door**, or you can **collect your order for free in Randburg, Johannesburg**. Choose delivery or collection at checkout.
 
 - **Delivery fee:** R87 per order to major cities and metropolitan areas, and R120 per order to rural and remote areas. Your exact fee is shown at checkout once you enter your postal code.
 - **Free delivery:** orders over R450 ship free.
+- **Collection:** free. We contact you by email or WhatsApp with the exact collection address and a time once your order is packed.
 - **Couriers:** we ship with The Courier Guy, and may use Fastway or RAM where they are quicker or cheaper for your address.
 
 ## 2. Processing and delivery times

@@ -159,3 +159,40 @@ describe("orderCancelledOrRefundedEmail", () => {
     expect(refunded.text).toContain("KN-10001");
   });
 });
+
+describe("collection orders", () => {
+  const collection: OrderEmailData = {
+    ...order,
+    deliveryMethod: "COLLECTION",
+    addressLine1: "Collection in Randburg, Johannesburg",
+    addressLine2: null,
+    suburb: "Randburg",
+    city: "Johannesburg",
+    postalCode: "2194",
+    shippingCents: 0,
+  };
+
+  it("confirmation names the collection location, not a delivery address", () => {
+    const mail = orderConfirmationEmail(collection, site);
+    expect(mail.text).toContain("Collection in Randburg, Johannesburg");
+    expect(mail.text).toContain("Shipping: Free");
+    expect(mail.text).not.toMatch(/Courier delivery to/);
+    expect(mail.text).not.toContain("tracking details");
+    expect(mail.text).toContain("collection address");
+  });
+
+  it("owner email shows the collection, not a street address", () => {
+    const mail = ownerNewOrderEmail(collection, {
+      siteUrl: "https://shop.example.co.za",
+      ownerEmail: "owner@example.co.za",
+    });
+    expect(mail.text).toContain("Collection:");
+    expect(mail.text).not.toContain("Parktown");
+  });
+
+  it("the ready email says ready for collection, not shipped", () => {
+    const mail = orderShippedEmail(collection, site);
+    expect(mail.subject).toMatch(/ready for collection/);
+    expect(mail.text).not.toMatch(/courier/i);
+  });
+});

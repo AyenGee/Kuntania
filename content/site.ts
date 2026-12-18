@@ -60,8 +60,9 @@ export const nav = {
 /**
  * Shipping (client, updated November 2026): R87 standard to major cities and metropolitan
  * areas, R120 to rural and remote areas, door-to-door courier delivery only (The Courier Guy
- * via BobGo; Fastway or RAM when cheaper). No pick-up points and no collection. Couriers are
- * booked through BobGo (integration still to be built). Free over R450 is unchanged.
+ * via BobGo; Fastway or RAM when cheaper). No pick-up points. Customers may instead collect
+ * their order free of charge in Randburg, Johannesburg (December 2026). Couriers are booked
+ * through BobGo (integration still to be built). Free delivery over R450 is unchanged.
  */
 export const shipping = {
   /** Standard courier fee to major cities and metropolitan areas: R87.00 */
@@ -105,7 +106,26 @@ export const shipping = {
   /** Orders at or above R450.00 (after any discount) ship free. */
   freeShippingThresholdCents: 45000 as number | null,
   pickupPoint: null as { label: string; flatRateCents: number } | null,
-  localCollection: null as { label: string; instructions: string } | null,
+  /** Free collection. The exact address is emailed to the customer after payment. */
+  localCollection: {
+    label: "Collection in Randburg, Johannesburg",
+    // TODO(CLIENT): confirm the collection wording, and when/how customers collect.
+    instructions:
+      "Collection is free. We'll contact you by email or WhatsApp with the exact address and a time once your order is packed.",
+  } as { label: string; instructions: string } | null,
+} as const;
+
+/**
+ * What is stored as the "delivery address" of a collection order (the customer gives none), so
+ * admin, packing slips and emails show where the order is collected. The street is left out on
+ * purpose: it is only shared with the customer after payment.
+ */
+export const collectionAddress = {
+  addressLine1: "Collection in Randburg, Johannesburg",
+  suburb: "Randburg",
+  city: "Johannesburg",
+  province: "GAUTENG",
+  postalCode: "2194",
 } as const;
 
 /**

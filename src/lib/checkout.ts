@@ -110,7 +110,10 @@ export async function placeOrder(input: CheckoutInput): Promise<PlaceOrderResult
       fieldErrors: { discountCode: resolution.discountError },
     };
   }
-  if (!isServiceablePostalCode(input.postalCode, deliveryArea)) {
+  if (
+    input.deliveryMethod !== "COLLECTION" &&
+    !isServiceablePostalCode(input.postalCode, deliveryArea)
+  ) {
     return {
       ok: false,
       message: deliveryArea.message,

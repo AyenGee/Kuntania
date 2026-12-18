@@ -19,6 +19,19 @@ export const emailCopy = {
     ],
   },
 
+  /** Orders the customer collects (free, Randburg) instead of having them delivered. */
+  collection: {
+    nextSteps: [
+      "We'll pack your order within 3 to 5 business days.",
+      "We'll contact you by email or WhatsApp with the exact collection address and a time once your order is ready.",
+      "You can check your order any time on our order status page.",
+    ],
+    readySubject: (orderNumber: string) =>
+      `Your Kunta Nia order ${orderNumber} is ready for collection`,
+    readyHeading: "Your order is ready for collection",
+    readyIntro: "Good news: your order is packed and ready for you to collect.",
+  },
+
   shipped: {
     subject: (orderNumber: string) => `Your Kunta Nia order ${orderNumber} has shipped`,
     heading: "Your order is on its way",
