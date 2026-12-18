@@ -13,8 +13,8 @@ import { Field, Honeypot, SelectField, SubmitButton } from "@/components/forms/F
 import type { Resolution } from "@/lib/cart-resolve";
 import { formatZar } from "@/lib/money";
 import { PROVINCES } from "@/lib/provinces";
-import type { ShippingMethod } from "@/lib/shipping";
 import { useCart } from "@/lib/use-cart";
+import { useDeliveryChoice } from "@/lib/use-delivery-choice";
 import { usePricedCart } from "@/lib/use-priced-cart";
 import { saPhoneHandlers } from "@/components/forms/phone";
 import { PaymentRedirectForm } from "./PaymentRedirectForm";
@@ -24,7 +24,8 @@ const initial: CheckoutState = { ok: false };
 
 export function CheckoutForm() {
   const { items, ready } = useCart();
-  const [method, setMethod] = useState<ShippingMethod>("COURIER");
+  // Chosen on the cart page; can be changed here too.
+  const [method, setMethod] = useDeliveryChoice();
   const [codeInput, setCodeInput] = useState("");
   const [appliedCode, setAppliedCode] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);

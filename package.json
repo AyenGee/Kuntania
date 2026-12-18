@@ -54,5 +54,12 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.0.3"
+  },
+  "overrides": {
+    "effect": "^3.22.6",
+    "cross-spawn": "^7.1.2",
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.18"
+    }
   }
 }

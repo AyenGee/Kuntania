@@ -1,0 +1,42 @@
+name: CI
+
+# Runs on every push and pull request. Vercel deploys main on its own, so a red check here
+# means "do not trust this commit yet": fix it before (or straight after) it goes live.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The workflow can only read the code. It has no deploy rights and no repository secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      # Known-vulnerable dependencies fail the build (any severity from "high" up).
+      - run: npm audit --audit-level=high
+      # A production build with dummy values: proves the app compiles without real secrets.
+      - run: npm run build
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          SITE_URL: https://ci.example.test
+          SESSION_SECRET: ci-only-session-secret-not-used-anywhere-0123456789

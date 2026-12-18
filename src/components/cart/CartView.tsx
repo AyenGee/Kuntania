@@ -3,14 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { removeItem, saveCart, setQuantity } from "@/lib/cart";
+import { shipping } from "@content/site";
 import { formatZar } from "@/lib/money";
 import { usePricedCart } from "@/lib/use-priced-cart";
 import { useCart } from "@/lib/use-cart";
+import { useDeliveryChoice } from "@/lib/use-delivery-choice";
 import { Totals } from "./Totals";
 
 export function CartView() {
   const { items, ready } = useCart();
-  const { state, notices, dismissNotices } = usePricedCart(items, "COURIER", null);
+  const [method, setMethod] = useDeliveryChoice();
+  const { state, notices, dismissNotices } = usePricedCart(items, method, null);
 
   if (!ready) return <p aria-busy="true">Loading your cart…</p>;
 
@@ -49,6 +52,7 @@ export function CartView() {
   const { resolution } = state;
   const threshold = resolution.freeShippingThresholdCents;
   const remaining = resolution.freeShippingRemainingCents;
+  const collecting = method === "COLLECTION";
 
   return (
     <div className="grid gap-8 md:grid-cols-[2fr_1fr]">
@@ -122,18 +126,38 @@ export function CartView() {
 
       <aside className="h-fit space-y-4 rounded-card border border-line bg-surface-muted p-5">
         <h2 className="text-xl font-semibold">Order summary</h2>
-        {threshold !== null && (
+        {resolution.shippingOptions.length > 1 && (
+          <fieldset className="space-y-2">
+            <legend className="mb-1 font-medium">Delivery or collection</legend>
+            {resolution.shippingOptions.map((o) => (
+              <label key={o.method} className="flex items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="deliveryMethod"
+                  value={o.method}
+                  checked={method === o.method}
+                  onChange={() => setMethod(o.method)}
+                />
+                {o.label} ({o.costCents === 0 ? "Free" : formatZar(o.costCents)})
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {threshold !== null && !collecting && (
           <p role="status" className="text-sm">
             {remaining !== null
               ? `Spend ${formatZar(remaining)} more for free shipping.`
               : "You've qualified for free shipping!"}
           </p>
         )}
-        <Totals resolution={resolution} shippingLabel="Shipping (courier estimate)" />
+        <Totals
+          resolution={resolution}
+          shippingLabel={collecting ? "Collection" : "Shipping (courier estimate)"}
+        />
         <p className="text-sm text-ink-muted">
-          Shipping shown is for major cities and metros; rural and remote areas are
-          charged a higher rate, confirmed at checkout once you enter your postal code.
-          Discount codes can be added there.
+          {collecting
+            ? `${shipping.localCollection?.instructions ?? ""} Discount codes can be added at checkout.`
+            : "Shipping shown is for major cities and metros; rural and remote areas are charged a higher rate, confirmed at checkout once you enter your postal code. Discount codes can be added there."}
         </p>
         <Link
           href="/checkout"

@@ -68,23 +68,23 @@ The admin is at `/admin`.
 Documented line by line in [`.env.example`](.env.example). Validated at runtime by
 [`src/lib/env.ts`](src/lib/env.ts). Never commit real values.
 
-| Variable                                                           | Required            | Purpose                                                                                                             |
-| ------------------------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `SITE_URL`                                                         | yes                 | Public base URL, no trailing slash. Used for canonical URLs, emails and Yoco callbacks.                             |
-| `DATABASE_URL`                                                     | yes                 | PostgreSQL connection string used by the running app.                                                               |
-| `DIRECT_DATABASE_URL`                                              | for migrations      | Used only by `prisma migrate`. On Supabase: the **Session pooler** string (port 5432).                              |
-| `SESSION_SECRET`                                                   | yes                 | 32+ random characters; signs the admin session cookie.                                                              |
-| `CRON_SECRET`                                                      | yes in production   | Authorises the daily clean-up job (`Authorization: Bearer ...`). Vercel Cron sends it automatically once set.       |
-| `VAT_REGISTERED`                                                   | yes                 | `true` if VAT registered (prices are VAT-inclusive, 15%). Shows "VAT included" lines and stores the VAT amount.     |
-| `YOCO_SECRET_KEY`                                                  | yes                 | Yoco Checkout API secret key: `sk_test_...` while testing, `sk_live_...` for real payments.                         |
-| `YOCO_WEBHOOK_SECRET`                                              | yes                 | The `whsec_...` value printed by `npm run yoco:webhook` (shown once).                                               |
-| `YOCO_API_URL`                                                     | never in production | Test-only stand-in for Yoco's API. Ignored unless the key starts with `sk_test_`. Leave blank.                      |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`  | for email           | Any SMTP provider (the client's business email works).                                                              |
-| `EMAIL_FROM`                                                       | for email           | e.g. `Kunta Nia <orders@yourdomain.co.za>`.                                                                         |
-| `OWNER_EMAIL`                                                      | for email           | Receives new-order alerts and contact messages; also used as Reply-To on customer emails.                           |
-| `ANALYTICS_SCRIPT_URL`, `ANALYTICS_DOMAIN`, `ANALYTICS_WEBSITE_ID` | optional            | One cookieless analytics script (Plausible or Umami). Nothing loads if blank.                                       |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`                      | seed only           | Used by `npm run db:seed` to create the first admin.                                                                |
-| `E2E_DATABASE_URL`                                                 | tests only          | Disposable database for the Playwright checkout test.                                                               |
+| Variable                                                           | Required            | Purpose                                                                                                         |
+| ------------------------------------------------------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`                                                         | yes                 | Public base URL, no trailing slash. Used for canonical URLs, emails and Yoco callbacks.                         |
+| `DATABASE_URL`                                                     | yes                 | PostgreSQL connection string used by the running app.                                                           |
+| `DIRECT_DATABASE_URL`                                              | for migrations      | Used only by `prisma migrate`. On Supabase: the **Session pooler** string (port 5432).                          |
+| `SESSION_SECRET`                                                   | yes                 | 32+ random characters; signs the admin session cookie.                                                          |
+| `CRON_SECRET`                                                      | yes in production   | Authorises the daily clean-up job (`Authorization: Bearer ...`). Vercel Cron sends it automatically once set.   |
+| `VAT_REGISTERED`                                                   | yes                 | `true` if VAT registered (prices are VAT-inclusive, 15%). Shows "VAT included" lines and stores the VAT amount. |
+| `YOCO_SECRET_KEY`                                                  | yes                 | Yoco Checkout API secret key: `sk_test_...` while testing, `sk_live_...` for real payments.                     |
+| `YOCO_WEBHOOK_SECRET`                                              | yes                 | The `whsec_...` value printed by `npm run yoco:webhook` (shown once).                                           |
+| `YOCO_API_URL`                                                     | never in production | Test-only stand-in for Yoco's API. Ignored unless the key starts with `sk_test_`. Leave blank.                  |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`  | for email           | Any SMTP provider (the client's business email works).                                                          |
+| `EMAIL_FROM`                                                       | for email           | e.g. `Kunta Nia <orders@yourdomain.co.za>`.                                                                     |
+| `OWNER_EMAIL`                                                      | for email           | Receives new-order alerts and contact messages; also used as Reply-To on customer emails.                       |
+| `ANALYTICS_SCRIPT_URL`, `ANALYTICS_DOMAIN`, `ANALYTICS_WEBSITE_ID` | optional            | One cookieless analytics script (Plausible or Umami). Nothing loads if blank.                                   |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`                      | seed only           | Used by `npm run db:seed` to create the first admin.                                                            |
+| `E2E_DATABASE_URL`                                                 | tests only          | Disposable database for the Playwright checkout test.                                                           |
 
 ---
 
